@@ -15,7 +15,7 @@ private:
     bool querying = false;
     bool print_leds = true;
     int auto_query_period_ms = 25; // disable if 0
-    absolute_time_t query_nexttime = 0;
+    absolute_time_t query_nexttime{0};
     absolute_time_t query_timeout = at_the_end_of_time;
     absolute_time_t query_last_time;
     const int QUERY_TIMEOUT_MS = 10;

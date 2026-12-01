@@ -5,12 +5,49 @@
 #pragma once
 #include "motorcontrol.hpp"
 #include "barrette.hpp"
-#include "lamp.hpp"
+#include <lamp.hpp>
 #include "fraise.hpp"
 #include <math.h>
 #include <algorithm>
 //#include <vector>
 #include "settings_partition.hpp"
+
+class MotorSecurity {
+private:
+    MotorControl &motor;
+    class FaultTimeout {
+    private:
+        float threshold;
+        int timeout_ms;
+        absolute_time_t faultStartTime;
+        bool previousFault = false;
+    public:
+        FaultTimeout(float thres, int ms) : threshold(thres), timeout_ms(ms) {}
+        bool check(float value) {
+            bool fault = value >= threshold;
+            bool confirmed = false;
+            if(fault) {
+                if(! previousFault) {
+                    faultStartTime = get_absolute_time();
+                    printf("start fault\n");
+                }
+                int ms = absolute_time_diff_us(faultStartTime, get_absolute_time()) / 1000;
+                if(ms > timeout_ms) confirmed = true;
+            }
+            previousFault = fault;
+            return confirmed;
+        }
+    };
+    FaultTimeout currentFault{65.0, 2000};
+    FaultTimeout temperatureFault{80.0, 5000};
+public:
+    MotorSecurity(MotorControl &m) : motor(m) {}
+    bool isAtFault() {
+        bool bC = currentFault.check(motor.get_current_mA());
+        bool bT = temperatureFault.check(motor.get_temperature_C());
+        return bC || bT;
+    }
+};
 
 template <unsigned PIXELS, unsigned LAMPS> class ControlLogic {
 protected:
@@ -20,9 +57,10 @@ protected:
     const int update_period_ms = 25;
     absolute_time_t update_timeout;
     bool enable = true;
+    MotorSecurity security;
 
 public:
-    ControlLogic(Barrette<PIXELS> &barrette, MotorControl &motor, Lamp (&lamps)[LAMPS]) : barrette(barrette), motor(motor), lamps(lamps) {
+    ControlLogic(Barrette<PIXELS> &b, MotorControl &m, Lamp (&l)[LAMPS]) : barrette(b), motor(m), lamps(l), security(motor) {
     }
     virtual ~ControlLogic() {}
     virtual void do_service() = 0;
@@ -76,7 +114,7 @@ private:
 //    std::vector<bool> sequence;
     const T *sequence = nullptr;//[32];
     unsigned num_steps = 0;
-    absolute_time_t timeout = 0;
+    absolute_time_t timeout{0};
     int period_ms = 250;
 public:
     void init(/*std::vector<T> seq*/const T *seq, unsigned steps, int ms) {
@@ -110,6 +148,7 @@ public:
     using CL::lamps;
     using CL::update_period_ms;
     using CL::enable;
+    using CL::security;
 
 private:
     enum class Button {l1 = 0, l2, reverse, stop, forward, l3, l4, count};
@@ -128,6 +167,7 @@ private:
     int edit_step = 0;
     uint8_t *edited_value = &settings.lamps_maxvalue[0];
     SettingsPartition<settings_slot_size> &settings_partition;
+    float vbatt = 0.0; //in volts
 
     bool is_editing() {
         return edited_button != Button::stop;
@@ -196,12 +236,15 @@ private:
                 if(val == 0) val = led_off_level;
                 barrette.set_led(i, val, val, val);
             }
+            static const float vmin = 8.0f, vmax = 13.0;
+            int vbatt_i = std::clamp((vbatt - vmin) / (vmax - vmin), 0.0f, 1.0f) * (PIXELS / 2.0f) + PIXELS / 2;
             for(unsigned i = PIXELS / 2; i < PIXELS; i++) {
                 float j = i - (PIXELS / 2);
                 float g = j / (PIXELS / 2.0);
                 float r = std::clamp(1.0f - g, 0.0f, 1.0f);
                 //g = std::clamp(1.1f * g - 0.1, 0.0f, 1.0f);
-                barrette.set_led(i, r * 255, g * 255, 0);
+                if(i <= vbatt_i) barrette.set_led(i, r * 255, g * 255, 0);
+                else barrette.set_led(i, 0);
             }
         }
     }
@@ -270,11 +313,11 @@ private:
             motor.set_speed(0.0);
             break;
         case MotorState::reverse_full:
-            motor.set_speed((float)settings.get_motor_speed(0));
+            motor.set_speed(-(float)settings.get_motor_speed(0));
             ms = speed_led_ms[1];
             break;
         case MotorState::reverse_slow:
-            motor.set_speed((float)settings.get_motor_speed(1));
+            motor.set_speed(-(float)settings.get_motor_speed(1));
             break;
         case MotorState::forward_slow:
             motor.set_speed((float)settings.get_motor_speed(2));
@@ -399,8 +442,8 @@ private:
 
 public:
 
-    TrifoilLogic(Barrette<PIXELS> &barrette, MotorControl &motor, Lamp (&lamps)[LAMPS], SettingsPartition<settings_slot_size> &settings_partition) :
-        ControlLogic<PIXELS, LAMPS>(barrette, motor, lamps), settings_partition(settings_partition)
+    TrifoilLogic(Barrette<PIXELS> &b, MotorControl &m, Lamp (&l)[LAMPS], SettingsPartition<settings_slot_size> &part) :
+        ControlLogic<PIXELS, LAMPS>(b, m, l), settings_partition(part)
     {
         settings_partition.read((char*)&settings, sizeof(settings));
         settings.validate();
@@ -417,6 +460,11 @@ public:
                 update_edit();
             }
         }
+        if(security.isAtFault()) set_motor_state(MotorState::stop);
+    }
+
+    void set_vbatt(float v) {
+        vbatt = v;
     }
 
     void receivechars(const char *data, uint8_t len) override {

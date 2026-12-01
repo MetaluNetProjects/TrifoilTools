@@ -8,6 +8,7 @@
 #include "lamp.hpp"
 #include "barrette.hpp"
 #include "control_logic.hpp"
+#include "vbatt.hpp"
 #include "pico/stdlib.h"
 #include "settings_partition.hpp"
 
@@ -26,6 +27,7 @@ const uint PIN_LAMP3 = 6;
 const uint PIN_LAMP4 = 7;
 const uint PIN_MOT_TEMP = 26;
 const uint PIN_MOT_CURRENT = 27;
+const uint PIN_VBATT = 28;
 
 Ilotopont3 motor(PIN_MOT_AL, PIN_MOT_AH, PIN_MOT_BL, PIN_MOT_BH, PIN_MOT_TEMP, PIN_MOT_CURRENT);
 
@@ -43,8 +45,11 @@ SettingsPartition<Logic::settings_slot_size> trifoil_settings(setting_partition_
 
 Logic controller(barrette, motor, lamps, trifoil_settings);
 
+VBatt vbatt(PIN_VBATT);
+
 void setup() {
     motor.set_deadtime_ns(400);
+    adc_gpio_init(PIN_VBATT);
 }
 
 void loop(){
@@ -57,6 +62,9 @@ void loop(){
         nextLed = make_timeout_time_ms(ledPeriod);
     }
 #endif
+    if(vbatt.service()) {
+        controller.set_vbatt(vbatt.get());
+    }
     controller.service();
     motor.service();
     barrette.service();

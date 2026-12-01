@@ -14,20 +14,21 @@
 class Ilotopont3 : public MotorControl {
 private:
     const int PWM_MAX = clock_get_hz(clk_sys) / (22500 * 2); // 22.5kHz ; half the value because of phase correct
+    const int update_period_ms = 2;
+    const float adc_filter_hz = 4.0;
+    const float adc_filter = adc_filter_hz * 6.28 * update_period_ms / 1000.0;
+    const int speed_fullrange_time_ms = 500; // 0.5 sec for 0->fullrange
+
     int pin_AL, pin_AH, pin_BL, pin_BH, pin_temp, pin_current;
 
     float temperature_C = 0;
     float current_mA = 0;
 
-    const int update_period_ms = 2;
     absolute_time_t update_timeout;
 
-    const float adc_filter_hz = 4.0;
-    const float adc_filter = adc_filter_hz * 6.28 * update_period_ms / 1000.0;
 
     float speed_consign = 0.0; // [-1.0 ; 1.0]
     float speed_real = 0.0;
-    const int speed_fullrange_time_ms = 500; // 0.5 sec for 0->fullrange
 
     int deadtime_steps = 12;
 
