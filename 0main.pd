@@ -145,5 +145,7 @@
 #X connect 16 0 17 0;
 #X connect 16 1 6 0;
 #X restore 212 59 pd programer-stuff;
+#X obj 579 56 tgl 20 0 empty empty emulator 0 -10 0 12 #00ff04 #000000 #000000 0 1;
 #X connect 5 0 2 0;
 #X connect 5 0 1 0;
+#X connect 8 0 2 1;
