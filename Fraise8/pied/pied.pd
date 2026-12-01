@@ -783,8 +783,8 @@
 #X connect 61 0 62 0;
 #X connect 65 0 64 0;
 #X restore 15 107 pd comport;
-#X obj 21 61 cnv 10 80 10 empty \$0-piedvercan firmware:\ \ v0.1 2 7 1 10 #000000 #000000 0;
-#N canvas 47 644 390 270 \$0-utils 1;
+#X obj 21 61 cnv 10 80 10 empty \$0-piedvercan firmware:\ \ symbol 2 7 1 10 #000000 #000000 0;
+#N canvas 47 644 390 270 \$0-utils 0;
 #X obj 4 3 cnv 16 370 260 empty empty Pieds\ detected: 20 12 0 14 #000000 #faff00 0;
 #X obj 245 6 bng 16 250 50 0 \$0-find_pieds-snd \$0-find_pieds-rcv (update) -60 8 0 12 #fcfcfc #000000 #fcfcfc;
 #X obj 9 51 intern/pieddev \$0 1;
@@ -1780,12 +1780,12 @@
 #X connect 106 0 104 1;
 #X connect 107 0 2 0;
 #X restore 125 109 pd autoReconnect;
-#N canvas 80 53 512 153 DECLARE-LIBS 0;
+#N canvas 80 53 512 153 DECLARE-LIBS 1;
 #X obj 31 45 declare -path ggee;
-#X obj 31 64 declare -path comport;
+#X obj 31 65 declare -path comport;
 #X obj 31 25 declare -path extra;
 #X obj 181 65 declare -lib extra/comport;
-#X obj 181 46 declare -lib extra/shell -lib extra/system;
+#X obj 181 45 declare -lib extra/shell -lib extra/system;
 #X restore 18 289 pd DECLARE-LIBS;
 #N canvas 442 192 450 300 testBitRate 0;
 #X obj 157 184 s \$0-pied-rcv;

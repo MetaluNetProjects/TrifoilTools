@@ -41,9 +41,9 @@
 #X msg 359 525 print;
 #X msg 399 525 write test.sh cr;
 #X symbolatom 307 173 0 0 0 0 - - - 0;
-#N canvas 402 25 708 428 tosystem*OSDEP 0;
+#N canvas 496 29 708 428 tosystem*OSDEP 1;
 #X obj 22 20 inlet tosystem;
-#X obj 307 119 list prepend nohup;
+#X obj 307 115 list prepend nohup;
 #X obj 22 240 list trim;
 #X obj 22 272 shell;
 #X obj 22 88 demux_os \$0, f 48;
