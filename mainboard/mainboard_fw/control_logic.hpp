@@ -10,7 +10,6 @@
 #include <math.h>
 #include <algorithm>
 //#include <vector>
-#include "settings_partition.hpp"
 
 class MotorSecurity {
 private:
@@ -38,7 +37,7 @@ private:
             return confirmed;
         }
     };
-    FaultTimeout currentFault{65.0, 2000};
+    FaultTimeout currentFault{65000.0, 2000};
     FaultTimeout temperatureFault{80.0, 5000};
 public:
     MotorSecurity(MotorControl &m) : motor(m) {}
@@ -135,6 +134,8 @@ public:
     }
     //Sequencer<T>(std::vector<T> seq = {0}, int ms = 250) : sequence(seq), period_ms(ms) {}
 };
+
+#include "settings_partition.hpp"
 
 template <unsigned PIXELS, unsigned LAMPS> 
 class TrifoilLogic : public ControlLogic<PIXELS, LAMPS> {

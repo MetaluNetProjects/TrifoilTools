@@ -10,10 +10,10 @@
 #include "pico.h"
 
 #include "fraise.hpp"
+#include "../mainboard_fw/control_logic.hpp"
 #include "lamp.hpp"
 #include "../mainboard_fw/motorcontrol.hpp"
 #include "../mainboard_fw/barrette.hpp"
-#include "../mainboard_fw/control_logic.hpp"
 
 /* -------------------------- mainboard_emul ------------------------------ */
 

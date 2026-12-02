@@ -16,7 +16,7 @@
 #define FRAISE_UART_BAUDRATE 250000
 
 FraiseUart::FraiseUart(int txpin, int rxpin, int drvpin, bool drvlevel):
-    drive_pin(drvpin), drive_level(drvlevel)
+    rx_pin(rxpin), drive_pin(drvpin), drive_level(drvlevel)
 {
     switch(txpin) {
 /*    case 0:
@@ -59,8 +59,8 @@ FraiseUart::FraiseUart(int txpin, int rxpin, int drvpin, bool drvlevel):
     }
 
     uart_init(uart, FRAISE_UART_BAUDRATE);
-    gpio_set_function(txpin, UART_FUNCSEL_NUM(uart, FRAISE_TX_PIN));
-    gpio_set_function(rxpin, UART_FUNCSEL_NUM(uart, FRAISE_RX_PIN));
+    gpio_set_function(txpin, UART_FUNCSEL_NUM(uart, txpin));
+    gpio_set_function(rxpin, UART_FUNCSEL_NUM(uart, rxpin));
     gpio_init(drive_pin);
     gpio_set_dir(drive_pin, GPIO_OUT);
     gpio_put(drive_pin, !drive_level);
@@ -94,6 +94,9 @@ void FraiseUart::set_drive(bool drive) {
     if(drive_stop_alarm) cancel_alarm(drive_stop_alarm);
     drive_stop_alarm = 0;
     gpio_put(drive_pin, drive_level ? drive : !drive);
+    //if(drive) gpio_set_function(rx_pin, GPIO_FUNC_NULL);
+    //else gpio_set_function(rx_pin, UART_FUNCSEL_NUM(uart, rx_pin));
+
 }
 
 int64_t FraiseUart::tx_end_callback(alarm_id_t id, void *user_data) {

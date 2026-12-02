@@ -46,11 +46,7 @@ public:
 
         if((!querying) && (auto_query_period_ms > 0) && time_reached(query_nexttime)) {
             query_nexttime = make_timeout_time_ms(auto_query_period_ms);
-            /*send_brightness();
-            send_leds();
-            query_halls();*/
             exchange();
-            //fraise_printf("querying...\n");
         }
     }
 
@@ -174,9 +170,10 @@ public:
             fraise_printf("barrette last query time ms %d\n", get_last_query_time_ms());
             break;
         case 's': // send leds
+            send_brightness();
             send_leds();
             break;
-        case 'e': // send leds
+        case 'e': // send leds and query hall
             exchange();
             break;
         case 'P': // pixel led

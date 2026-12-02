@@ -40,6 +40,7 @@ private:
     static int64_t tx_end_callback(alarm_id_t id, void *user_data);
     void set_drive(bool drive);
     uart_inst_t *uart = uart0;
+    int rx_pin;
     int drive_pin;
     bool drive_level;
     char buffer[256]{0};
