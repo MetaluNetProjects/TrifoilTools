@@ -1,4 +1,5 @@
-# Trifoil Tools
+# Trifoil Tools 
+(french version)
 
 ## Description des différents éléments
 
