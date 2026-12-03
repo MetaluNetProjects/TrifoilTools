@@ -144,6 +144,7 @@ static inline void send_zero(FraiseCom *com) {
 }
 
 void FraiseBus::send_message() {
+    last_polled_time = get_absolute_time();
     char buffer[128];
     int len = messages_queue.unqueue_message(buffer);
     if(len > 0) {

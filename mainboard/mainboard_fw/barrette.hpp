@@ -44,7 +44,7 @@ public:
             querying = false;
         }
 
-        if((!querying) && (auto_query_period_ms > 0) && time_reached(query_nexttime)) {
+        if((!querying) && (auto_query_period_ms > 0) && time_reached(query_nexttime) && fraise_main_bus()->get_ms_since_last_polled() > 1000) {
             query_nexttime = make_timeout_time_ms(auto_query_period_ms);
             exchange();
         }
