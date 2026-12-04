@@ -14,6 +14,7 @@ private:
     uint32_t print_framebuffer[PIXELS]{0};
     bool querying = false;
     bool print_leds = true;
+    bool suspend_querying = false;
     int auto_query_period_ms = 25; // disable if 0
     absolute_time_t query_nexttime{0};
     absolute_time_t query_timeout = at_the_end_of_time;
@@ -44,7 +45,9 @@ public:
             querying = false;
         }
 
-        if((!querying) && (auto_query_period_ms > 0) && time_reached(query_nexttime) && fraise_main_bus()->get_ms_since_last_polled() > 1000) {
+        if(fraise_main_bus()->get_ms_since_last_polled() < 500) suspend_querying = true;
+        if(suspend_querying && fraise_main_bus()->get_ms_since_last_received() > 2000) suspend_querying = false;
+        if((!querying) && (auto_query_period_ms > 0) && time_reached(query_nexttime) && (!suspend_querying)) {
             query_nexttime = make_timeout_time_ms(auto_query_period_ms);
             exchange();
         }

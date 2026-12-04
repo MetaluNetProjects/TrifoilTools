@@ -28,6 +28,13 @@ public:
             outlet_anything(outlet, gensym("barrette"), len, atoms);
         }
     }
+    int get_ms_since_last_polled() {
+        return 1e6;
+    }
+    int get_ms_since_last_received() {
+        return 0;
+    }
+
 };
 
 FraiseBus *fraise_main_bus();

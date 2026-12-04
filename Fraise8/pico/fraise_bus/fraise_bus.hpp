@@ -70,6 +70,7 @@ private:
     int poll_id = 0;
     absolute_time_t poll_timeout = at_the_end_of_time;
     absolute_time_t last_polled_time{0};
+    absolute_time_t last_received_time{0};
     void send_message();
     void check_received();
     void check_poll_received();
@@ -105,6 +106,9 @@ public:
     }
     int get_ms_since_last_polled() {
         return absolute_time_diff_us(last_polled_time, get_absolute_time()) / 1000;
+    }
+    int get_ms_since_last_received() {
+        return absolute_time_diff_us(last_received_time, get_absolute_time()) / 1000;
     }
 };
 

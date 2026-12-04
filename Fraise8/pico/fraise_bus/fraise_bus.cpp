@@ -196,6 +196,7 @@ void FraiseBus::check_poll_timeout() {
 void FraiseBus::service(bool enable_send) {
     while(com->is_readable()) {
         char c = com->getc();
+        last_received_time = get_absolute_time();
         switch(state) {
             case State::poll: {
                 poll_timeout = make_timeout_time_ms(1);
